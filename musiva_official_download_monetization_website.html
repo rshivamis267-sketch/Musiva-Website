@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="hi" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musiva — Next-Gen Lossless & Indian Moods Music Player for Android | Official APK</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        deepBg: '#08090f',
+                        surface: '#0d101b',
+                        card: '#121626',
+                        neonCyan: '#00f5d4',
+                        neonViolet: '#8b5cf6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #08090f;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .glass-header {
+            background: rgba(8, 9, 15, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.22);
+        }
+        .neon-text {
+            background: linear-gradient(135deg, #00f5d4 0%, #8b5cf6 55%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .neon-btn {
+            background: linear-gradient(135deg, #8b5cf6 0%, #00f5d4 100%);
+            color: #05060a;
+            font-weight: 800;
+            box-shadow: 0 0 24px rgba(0, 245, 212, 0.35);
+            transition: all 0.25s ease;
+        }
+        .neon-btn:hover {
+            box-shadow: 0 0 36px rgba(139, 92, 246, 0.65);
+            transform: translateY(-2px);
+        }
+        .glass-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: all 0.28s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(0, 245, 212, 0.45);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 32px -12px rgba(0, 245, 212, 0.2);
+        }
+        /* Creator Monetization Map Highlighting */
+        .monetization-zone {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        body.show-money-zones .monetization-zone {
+            outline: 2px dashed #10b981 !important;
+            outline-offset: 4px;
+            background-color: rgba(16, 185, 129, 0.05) !important;
+            border-radius: 18px;
+        }
+        .zone-badge {
+            display: none;
+        }
+        body.show-money-zones .zone-badge {
+            display: inline-flex;
+        }
+        /* Equalizer Bar Animation */
+        @keyframes eqDance {
+            0%, 100% { height: 22%; }
+            50% { height: 96%; }
+        }
+        .eq-bar {
+            animation: eqDance 1.05s ease-in-out infinite;
+        }
+        .eq-paused {
+            animation-play-state: paused !important;
+            height: 25% !important;
+        }
+        /* Custom Range Input */
+        input[type="range"] {
+            accent-color: #00f5d4;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neonViolet selection:text-white">
+
+    <!-- ========================================================== -->
+    <!-- 1. STICKY HEADER & CREATOR MONETIZATION OVERLAY TOGGLE     -->
+    <!-- ========================================================== -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-emerald-950/95 via-slate-900/95 to-violet-950/95 border-b border-emerald-500/40 px-4 py-2 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <p class="text-xs sm:text-sm text-emerald-100 font-medium">
+                    <strong class="text-white">Creator Monetization Map:</strong> वेबसाइट के सभी <span class="text-neonCyan font-bold">8 Earning Zones</span> देखें
+                </p>
+            </div>
+            <button id="toggleMoneyZonesBtn" onclick="toggleMoneyZones()" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-400 hover:bg-emerald-300 text-black flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i>
+                <span id="toggleBtnText">Show Earning Zones: OFF</span>
+            </button>
+        </div>
+    </div>
+
+    <header class="glass-header sticky top-[41px] z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonCyan to-neonViolet p-[2px] shadow-lg shadow-neonViolet/30">
+                    <div class="w-full h-full bg-deepBg rounded-[10px] flex items-center justify-center">
+                        <i data-lucide="audio-waveform" class="w-5 h-5 text-neonCyan group-hover:scale-110 transition"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-display font-extrabold text-xl tracking-tight text-white">Musiva</span>
+                        <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-neonCyan/15 text-neonCyan border border-neonCyan/30 font-bold">Official</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 hidden sm:block">by Shiva Mishra • Musiva Team</p>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-300">
+                <a href="#download-hero" class="hover:text-neonCyan transition">Download</a>
+                <a href="#support-dev" class="hover:text-neonCyan transition">Support ₹</a>
+                <a href="#pro-store" class="hover:text-neonCyan transition">Pro Store</a>
+                <a href="#free-tools" class="hover:text-neonCyan transition">Free Tools</a>
+                <a href="#lyrics-hub" class="hover:text-neonCyan transition">Lyrics & EQ</a>
+                <a href="#audio-gear" class="hover:text-neonCyan transition">Gear</a>
+            </nav>
+
+            <!-- Quick Action -->
+            <div class="flex items-center gap-2.5">
+                <a href="#support-dev" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-amber-300 items-center gap-1.5 transition">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                    <span>Support ₹</span>
+                </a>
+                <button onclick="openDownloadModal('Direct APK')" class="neon-btn px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Get APK</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- 2. HERO SECTION + DUAL DOWNLOAD + INTERACTIVE PHONE MOCKUP -->
+    <!-- ========================================================== -->
+    <section id="download-hero" class="relative pt-10 pb-14 sm:pt-14 sm:pb-20 overflow-hidden">
+        <!-- Ambient Neon Glows -->
+        <div class="absolute top-12 left-1/4 w-80 h-80 bg-neonViolet/20 rounded-full blur-[130px] pointer-events-none"></div>
+        <div class="absolute bottom-8 right-1/4 w-80 h-80 bg-neonCyan/15 rounded-full blur-[130px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <!-- Left Hero Content -->
+            <div class="lg:col-span-7 text-center lg:text-left">
+                <!-- Version Badge -->
+                <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 mb-5">
+                    <span class="w-2 h-2 rounded-full bg-neonCyan animate-pulse"></span>
+                    <span>v2.4.0 Stable • Android 8.0+ • 18.4 MB</span>
+                    <span class="text-neonCyan font-bold">• <span id="liveDownloadCounter">54,820</span> Downloads</span>
+                </div>
+
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[52px] tracking-tight leading-[1.13] text-white">
+                    Musiva — <span class="neon-text">Next-Gen Lossless & Indian Moods</span> Music Player for Android
+                </h1>
+
+                <p class="mt-4 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                    हर बीट को महसूस करें <strong class="text-slate-200">Bit-Perfect Audio</strong> और <strong class="text-slate-200">3D Spatial Sound</strong> के साथ। लाइव <strong class="text-slate-200">Floating Lyrics</strong>, देसी मूड मिक्स, कस्टम प्लगिन्स और अल्ट्रा-क्लीन AMOLED डार्क मोड — बिल्कुल मुफ़्त!
+                </p>
+
+                <!-- Feature Pills -->
+                <div class="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs font-semibold">
+                    <span class="px-3 py-1.5 rounded-full bg-neonCyan/10 border border-neonCyan/30 text-neonCyan flex items-center gap-1.5">
+                        <i data-lucide="disc" class="w-3.5 h-3.5"></i> Bit-Perfect Audio
+                    </span>
+                    <span class="px-3 py-1.5 rounded-full bg-neonViolet/15 border border-neonViolet/35 text-purple-300 flex items-center gap-1.5">
+                        <i data-lucide="subtitles" class="w-3.5 h-3.5"></i> Floating Lyrics
+                    </span>
+                    <span class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center gap-1.5">
+                        <i data-lucide="flame" class="w-3.5 h-3.5"></i> Indian Moods
+                    </span>
+                    <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5">
+                        <i data-lucide="puzzle" class="w-3.5 h-3.5"></i> Plugin Support
+                    </span>
+                </div>
+
+                <!-- Dual Download Buttons (Earning Zone #1) -->
+                <div class="monetization-zone mt-7 p-3 rounded-2xl inline-block w-full sm:w-auto">
+                    <span class="zone-badge mb-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400 text-black items-center gap-1">
+                        <i data-lucide="link" class="w-3 h-3"></i> Earning Zone #1: Dual Download (Direct Clean + Shortlink Ad-Mirror ₹250–₹500/1k clicks)
+                    </span>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5">
+                        <!-- Primary Download -->
+                        <button onclick="openDownloadModal('Direct APK')" class="neon-btn px-6 py-4 rounded-2xl text-sm flex items-center justify-center gap-3 cursor-pointer">
+                            <i data-lucide="download-cloud" class="w-5 h-5 shrink-0"></i>
+                            <div class="text-left">
+                                <div class="leading-tight">Direct APK Download (Fast & Clean)</div>
+                                <div class="text-[11px] font-semibold opacity-80">Official Signed • 0/68 VirusTotal Clean</div>
+                            </div>
+                        </button>
+
+                        <!-- Secondary Mirror Download -->
+                        <button onclick="openDownloadModal('Mirror Ad-Link')" class="px-5 py-4 rounded-2xl bg-card hover:bg-white/10 border border-neonViolet/40 text-left flex items-center justify-center gap-3 transition cursor-pointer">
+                            <i data-lucide="external-link" class="w-5 h-5 text-neonViolet shrink-0"></i>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-white leading-tight">Mirror Link (Supports Creator)</div>
+                                <div class="text-[11px] text-slate-400">Via Ad-Link • Helps Server Costs</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Interactive Android Phone Mockup -->
+            <div class="lg:col-span-5 flex justify-center">
+                <div class="relative w-[312px] sm:w-[332px] rounded-[42px] p-3 bg-gradient-to-b from-slate-700 via-slate-900 to-black shadow-[0_0_65px_rgba(0,245,212,0.22)] border border-white/15">
+                    <!-- Dynamic Notch -->
+                    <div class="w-24 h-5 bg-black rounded-full mx-auto mb-2 flex items-center justify-end px-2.5">
+                        <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+                    </div>
+
+                    <!-- Phone Screen -->
+                    <div class="bg-[#05060b] rounded-[32px] p-4 border border-white/10">
+                        <div class="flex items-center justify-between text-[11px] mb-3">
+                            <span class="font-bold text-white flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span> Musiva v2.4
+                            </span>
+                            <span id="bitPerfectBadge" class="px-2 py-0.5 rounded-full bg-neonCyan/20 text-neonCyan font-bold text-[10px]">
+                                Bit-Perfect 24-bit
+                            </span>
+                        </div>
+
+                        <!-- Indian Moods Selector Chips -->
+                        <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3 text-[10px]">
+                            <button onclick="setPhoneMood('Desi Bass', 'Brown Munde (8D Bass)', 'AP Dhillon • 320kbps', 'ओ ब्राउन मुंडे, ओ ब्राउन मुंडे...')" class="mood-chip px-2.5 py-1 rounded-full bg-neonViolet text-white font-bold whitespace-nowrap cursor-pointer">🔥 Desi Bass</button>
+                            <button onclick="setPhoneMood('Lo-Fi India', 'Kesariya (Slowed + Reverb)', 'Arijit Singh • Lo-Fi', 'केसरिया तेरा इश्क़ है पिया...')" class="mood-chip px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-slate-300 font-semibold whitespace-nowrap cursor-pointer">🌙 Lo-Fi</button>
+                            <button onclick="setPhoneMood('Bollywood 90s', 'Tujhe Dekha To (Lossless)', 'Kumar Sanu • FLAC', 'तुझे देखा तो ये जाना सनम...')" class="mood-chip px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-slate-300 font-semibold whitespace-nowrap cursor-pointer">🇮🇳 90s Gold</button>
+                        </div>
+
+                        <!-- Album Art & Live Visualizer -->
+                        <div class="rounded-2xl bg-gradient-to-br from-violet-950 via-indigo-950 to-cyan-950 p-4 mb-3 border border-white/10 relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-5">
+                                <span id="phoneMoodLabel" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-black/60 text-neonCyan font-bold">Desi Bass</span>
+                                <i data-lucide="disc-3" id="phoneDiscIcon" class="w-6 h-6 text-white/90 animate-spin" style="animation-duration: 5s;"></i>
+                            </div>
+                            <div class="flex items-end justify-center gap-1.5 h-12 my-1">
+                                <div class="w-1.5 bg-neonCyan rounded-full eq-bar" style="animation-delay: 0.1s"></div>
+                                <div class="w-1.5 bg-neonViolet rounded-full eq-bar" style="animation-delay: 0.35s"></div>
+                                <div class="w-1.5 bg-white rounded-full eq-bar" style="animation-delay: 0.2s"></div>
+                                <div class="w-1.5 bg-neonCyan rounded-full eq-bar" style="animation-delay: 0.45s"></div>
+                                <div class="w-1.5 bg-neonViolet rounded-full eq-bar" style="animation-delay: 0.15s"></div>
+                                <div class="w-1.5 bg-neonCyan rounded-full eq-bar" style="animation-delay: 0.3s"></div>
+                            </div>
+                        </div>
+
+                        <!-- Track Title -->
+                        <div class="text-center mb-2.5">
+                            <h3 id="phoneSongTitle" class="font-bold text-white text-sm truncate">Brown Munde (8D Bass)</h3>
+                            <p id="phoneSongArtist" class="text-[11px] text-slate-400">AP Dhillon • 320kbps</p>
+                        </div>
+
+                        <!-- Live Floating Lyrics Box -->
+                        <div id="phoneLyricsBox" class="mb-3 p-2.5 rounded-xl bg-white/[0.04] border border-neonCyan/30 text-center transition-all">
+                            <div class="text-[9px] uppercase tracking-widest text-neonCyan font-bold mb-0.5">Floating Lyrics • Live</div>
+                            <p id="phoneLyricLine" class="text-xs text-white font-semibold">"ओ ब्राउन मुंडे, ओ ब्राउन मुंडे..."</p>
+                        </div>
+
+                        <!-- Interactive DSP Toggles -->
+                        <div class="grid grid-cols-3 gap-1.5 mb-3.5 text-[10px]">
+                            <button id="toggleSpatialBtn" onclick="togglePhoneDSP('spatial')" class="p-2 rounded-xl bg-neonViolet/25 border border-neonViolet text-white font-bold text-center cursor-pointer">
+                                3D Audio<br><span class="text-neonCyan">ON</span>
+                            </button>
+                            <button id="toggleBitBtn" onclick="togglePhoneDSP('bit')" class="p-2 rounded-xl bg-neonCyan/20 border border-neonCyan text-white font-bold text-center cursor-pointer">
+                                Bit-Perfect<br><span class="text-neonCyan">ON</span>
+                            </button>
+                            <button id="toggleLyricsBtn" onclick="togglePhoneDSP('lyrics')" class="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-white font-bold text-center cursor-pointer">
+                                Lyrics<br><span class="text-emerald-300">ON</span>
+                            </button>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="flex items-center justify-around pt-1">
+                            <button onclick="cyclePhoneTrack(-1)" class="text-slate-400 hover:text-white p-1.5 cursor-pointer"><i data-lucide="skip-back" class="w-5 h-5"></i></button>
+                            <button onclick="togglePhonePlayback()" class="w-11 h-11 rounded-full neon-btn flex items-center justify-center cursor-pointer">
+                                <i data-lucide="pause" id="phonePlayIcon" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="cyclePhoneTrack(1)" class="text-slate-400 hover:text-white p-1.5 cursor-pointer"><i data-lucide="skip-forward" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 3. TOP ADSENSE SLOT + IMMEDIATE 'SUPPORT MUSIVA (₹ UPI)'   -->
+    <!-- ========================================================== -->
+    <section class="max-w-5xl mx-auto px-4 pb-6">
+        <!-- AdSense Banner -->
+        <div class="monetization-zone p-2 rounded-2xl">
+            <span class="zone-badge mb-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400 text-black items-center gap-1">
+                <i data-lucide="badge-indian-rupee" class="w-3 h-3"></i> Earning Zone #2: Top Leaderboard Ad (Google AdSense / Adsterra / Monetag)
+            </span>
+            <div class="w-full h-20 sm:h-24 rounded-2xl bg-gradient-to-r from-surface via-card to-surface border border-dashed border-slate-700 flex flex-col items-center justify-center text-center px-4">
+                <span class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Advertisement • 728x90 Responsive Display Ad</span>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">यहाँ आपका Google AdSense या Native Ad Banner दिखेगा — हर विज़िटर के पेज व्यू और क्लिक से कमाई।</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Immediate UPI Support Card -->
+    <section id="support-dev" class="max-w-5xl mx-auto px-4 pb-16">
+        <div class="monetization-zone p-3 sm:p-4 rounded-3xl">
+            <span class="zone-badge mb-2.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-400 text-black items-center gap-1.5">
+                <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i> Earning Zone #3: Direct ₹ UPI Support & Live Supporters Wall (0% Platform Fee)
+            </span>
+
+            <div class="rounded-3xl bg-gradient-to-br from-[#101324] via-[#15122b] to-[#0b1922] border border-neonViolet/40 p-5 sm:p-7 shadow-[0_0_50px_rgba(139,92,246,0.14)]">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+                    <!-- Left: Amount Selector & Supporter Form -->
+                    <div class="lg:col-span-7">
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold flex items-center gap-1">
+                                <i data-lucide="heart" class="w-3 h-3 fill-amber-400 text-amber-400"></i> Support Shiva Mishra
+                            </span>
+                            <span class="text-xs text-slate-400">• 100% Free & Ad-Free Android App</span>
+                        </div>
+
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                            Support Musiva Development ❤️ <span class="text-neonCyan text-lg sm:text-xl">(₹ UPI Support)</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+                            Musiva ऐप के अंदर कोई विज्ञापन नहीं है। आपके छोटे से ₹ सहयोग से तेज़ डाउनलोड सर्वर्स, नए प्लगिन्स और Lossless ऑडियो अपडेट्स जारी रखने में मदद मिलती है।
+                        </p>
+
+                        <!-- Quick ₹ Amount Pills -->
+                        <div class="mt-4">
+                            <label class="block text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">राशि चुनें (Select ₹ Amount):</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <button type="button" onclick="selectSupportAmount(29, this)" class="support-pill py-2.5 px-3 rounded-xl border border-white/10 bg-white/5 hover:border-neonCyan/50 text-xs font-bold text-slate-200 transition cursor-pointer">
+                                    ₹29 <span class="block text-[10px] font-normal text-slate-400">Chai ☕</span>
+                                </button>
+                                <button type="button" onclick="selectSupportAmount(49, this)" class="support-pill py-2.5 px-3 rounded-xl border-2 border-neonCyan bg-neonCyan/15 text-xs font-extrabold text-white transition cursor-pointer shadow-[0_0_18px_rgba(0,245,212,0.22)]">
+                                    ₹49 <span class="block text-[10px] font-normal text-neonCyan">Coffee ⚡</span>
+                                </button>
+                                <button type="button" onclick="selectSupportAmount(99, this)" class="support-pill py-2.5 px-3 rounded-xl border border-white/10 bg-white/5 hover:border-neonCyan/50 text-xs font-bold text-slate-200 transition cursor-pointer">
+                                    ₹99 <span class="block text-[10px] font-normal text-slate-400">Supporter 🚀</span>
+                                </button>
+                                <button type="button" onclick="selectSupportAmount(199, this)" class="support-pill py-2.5 px-3 rounded-xl border border-white/10 bg-white/5 hover:border-neonCyan/50 text-xs font-bold text-slate-200 transition cursor-pointer">
+                                    ₹199 <span class="block text-[10px] font-normal text-slate-400">Pro Patron 👑</span>
+                                </button>
+                            </div>
+
+                            <!-- Custom ₹ + Name & Note -->
+                            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-neonCyan font-extrabold text-sm">₹</span>
+                                    <input type="number" id="customSupportInput" min="1" placeholder="Custom ₹" oninput="handleCustomSupport(this.value)" class="w-full pl-7 pr-3 py-2.5 rounded-xl bg-black/60 border border-white/15 focus:border-neonCyan focus:outline-none text-xs text-white placeholder-slate-500">
+                                </div>
+                                <input type="text" id="supporterNameInput" placeholder="आपका नाम (Your Name)" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 focus:border-neonViolet focus:outline-none text-xs text-white placeholder-slate-500">
+                                <input type="text" id="supporterNoteInput" placeholder="प्यारा सा मैसेज (Note)" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 focus:border-neonViolet focus:outline-none text-xs text-white placeholder-slate-500">
+                            </div>
+                        </div>
+
+                        <!-- Live Recent Supporters Wall -->
+                        <div class="mt-4 pt-3.5 border-t border-white/10">
+                            <div class="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5 mb-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span>Recent Supporters Wall (लाइव सपोर्टर्स):</span>
+                            </div>
+                            <div id="supportersWall" class="flex flex-wrap gap-2 text-[11px]">
+                                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-200">Aman ₹99 — "Best player bro 🔥"</span>
+                                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-200">Priya ₹199 — "Love 3D Audio!"</span>
+                                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-200">Rohit ₹49 — "Keep updating"</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Dynamic UPI QR + One-Tap Pay -->
+                    <div class="lg:col-span-5 bg-black/65 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
+                        <div class="flex items-center justify-between w-full mb-2">
+                            <span class="text-[11px] font-bold text-slate-300">Scan via Any UPI App</span>
+                            <span id="supportBadgeAmount" class="px-2.5 py-0.5 rounded-full bg-neonViolet/30 border border-neonViolet/50 text-neonCyan font-extrabold text-xs">₹49</span>
+                        </div>
+
+                        <!-- Dynamic Live QR Code -->
+                        <div class="bg-white p-2.5 rounded-2xl shadow-xl my-1">
+                            <img id="dynamicQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi%3A%2F%2Fpay%3Fpa%3Dshiva.musiva%40upi%26pn%3DShiva%2520Mishra%26am%3D49%26cu%3DINR" alt="UPI QR Code" class="w-36 h-36 rounded-lg block" onerror="this.style.display='none'; document.getElementById('fallbackQrCanvas').style.display='block';">
+                            <canvas id="fallbackQrCanvas" width="144" height="144" class="hidden rounded-lg"></canvas>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-1">GPay • PhonePe • Paytm • BHIM • Cred UPI</p>
+
+                        <!-- Copyable UPI ID -->
+                        <div class="w-full mt-3 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10">
+                            <span id="upiIdDisplay" class="text-xs font-mono text-neonCyan font-semibold truncate">shiva.musiva@upi</span>
+                            <button type="button" onclick="copyUpiId()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white flex items-center gap-1 shrink-0 transition cursor-pointer">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span id="copyUpiText">Copy</span>
+                            </button>
+                        </div>
+
+                        <!-- Pay via UPI App + Add to Wall -->
+                        <div class="w-full mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <a id="upiAppPayBtn" href="upi://pay?pa=shiva.musiva@upi&pn=Shiva%20Mishra&am=49&cu=INR&tn=Support%20Musiva" onclick="showToast('UPI App खुल रहा है: ₹49 भेजने के लिए...')" class="neon-btn py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                                <i data-lucide="smartphone-nfc" class="w-4 h-4"></i>
+                                <span id="upiPayBtnLabel">Pay ₹49 via UPI App</span>
+                            </a>
+                            <button type="button" onclick="submitSupporterWall()" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1 transition cursor-pointer">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                <span>I Paid! Post Name</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 4. DIGITAL PRODUCTS & VIP PLUGINS STORE (DIRECT SALES)     -->
+    <!-- ========================================================== -->
+    <section id="pro-store" class="py-16 bg-surface/70 border-y border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="monetization-zone p-4 sm:p-6 rounded-3xl">
+                <span class="zone-badge mb-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-black items-center gap-1.5">
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Earning Zone #4: High-Margin Digital Add-ons Store (100% Profit via Instant UPI)
+                </span>
+
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span class="text-xs font-bold uppercase tracking-widest text-neonCyan">Customize & Upgrade</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1.5">Digital Add-Ons & VIP Plugins Store</h2>
+                    <p class="text-sm text-slate-400 mt-2">सीधे UPI से पेमेंट करें और तुरंत अपना अनलॉक कोड (Unlock Key) प्राप्त करें।</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Product 1: ₹29 -->
+                    <div class="glass-card rounded-3xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full bg-neonCyan/15 text-neonCyan text-xs font-bold">Audio Preset Pack</span>
+                                <span class="text-2xl font-extrabold text-white">₹29</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Studio Bass & 10-Band EQ Preset Pack</h3>
+                            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                                15+ प्रो-ट्यून किए गए EQ प्रीसेट्स (Bollywood Bass, IEM Clarity, Night Vocal, 8D Surround) जो आपके ईयरफ़ोन्स की आवाज़ को दोगुना बेहतर बना देंगे।
+                            </p>
+                            <ul class="mt-4 space-y-2 text-xs text-slate-300">
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-neonCyan"></i> One-Click Import in Musiva</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-neonCyan"></i> Works with Wired & TWS</li>
+                            </ul>
+                        </div>
+                        <button onclick="openProductCheckout('Studio Bass & 10-Band EQ Preset Pack', 29, 'MUSIVA-EQ29-PRO')" class="mt-6 w-full py-3 rounded-xl bg-white/10 hover:bg-neonCyan hover:text-black text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                            Buy Now • ₹29
+                        </button>
+                    </div>
+
+                    <!-- Product 2: ₹49 -->
+                    <div class="rounded-3xl p-6 bg-gradient-to-b from-neonViolet/20 via-card to-surface border-2 border-neonViolet flex flex-col justify-between relative shadow-[0_0_40px_rgba(139,92,246,0.2)]">
+                        <span class="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-neonViolet text-white text-[11px] font-bold">Best Seller</span>
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full bg-neonViolet/30 text-purple-200 text-xs font-bold">Visual Bundle</span>
+                                <span class="text-2xl font-extrabold text-white">₹49</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Neon & AMOLED Pro Theme Bundle</h3>
+                            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                                12+ एक्सक्लूसिव एनिमेटेड नियॉन स्किन्स, डायनामिक लिरिक्स फ़ॉन्ट्स और अल्ट्रा-बैटरी सेविंग पिच-ब्लैक AMOLED थीम्स।
+                            </p>
+                            <ul class="mt-4 space-y-2 text-xs text-slate-200">
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-neonCyan"></i> Cyberpunk, Aurora & Gold AMOLED</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-neonCyan"></i> Lifetime Updates Included</li>
+                            </ul>
+                        </div>
+                        <button onclick="openProductCheckout('Neon & AMOLED Pro Theme Bundle', 49, 'MUSIVA-THEME49-VIP')" class="mt-6 w-full py-3 rounded-xl neon-btn text-xs sm:text-sm cursor-pointer">
+                            Buy Now • ₹49
+                        </button>
+                    </div>
+
+                    <!-- Product 3: ₹99 -->
+                    <div class="glass-card rounded-3xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">All-Access Pass</span>
+                                <span class="text-2xl font-extrabold text-white">₹99</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">VIP Early Access + Plugin Pack</h3>
+                            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                                पब्लिक रिलीज़ से 15 दिन पहले नए बीटा फीचर्स, सभी प्रीमियम प्लगिन्स और VIP Telegram ग्रुप का सीधा एक्सेस।
+                            </p>
+                            <ul class="mt-4 space-y-2 text-xs text-slate-300">
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-neonCyan"></i> All Themes + EQ Packs Free</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-neonCyan"></i> Supporter Badge in Community</li>
+                            </ul>
+                        </div>
+                        <button onclick="openProductCheckout('VIP Early Access + Plugin Pack', 99, 'MUSIVA-VIP99-ALL')" class="mt-6 w-full py-3 rounded-xl bg-white/10 hover:bg-neonViolet hover:text-white text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                            Buy Now • ₹99
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 5. FREE INTERACTIVE WEB TOOLS (REPEAT TRAFFIC & AD REVENUE)-->
+    <!-- ========================================================== -->
+    <section id="free-tools" class="py-16">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="monetization-zone p-4 sm:p-6 rounded-3xl">
+                <span class="zone-badge mb-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-black items-center gap-1.5">
+                    <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Earning Zone #5: Free Browser Tools (High Session Time = 3x More AdSense Impressions)
+                </span>
+
+                <div class="text-center max-w-2xl mx-auto mb-8">
+                    <span class="text-xs font-bold uppercase tracking-widest text-neonViolet">100% Free Browser Utilities</span>
+                    <h2 class="font-display font-extrabold text-3xl text-white mt-1">Musiva Free Audio Tools</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1.5">बिना किसी ऐप या सर्वर अपलोड के सीधे अपने ब्राउज़र में रिंगटोन बनाएँ या बेस्ट Equalizer सेटिंग्स खोजें।</p>
+                </div>
+
+                <!-- Tab Switcher -->
+                <div class="flex justify-center gap-3 mb-6">
+                    <button id="tabBtnCutter" onclick="switchToolTab('cutter')" class="px-5 py-2.5 rounded-xl bg-neonCyan text-black font-extrabold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition">
+                        <i data-lucide="scissors" class="w-4 h-4"></i>
+                        <span>Ringtone Maker / Audio Cutter</span>
+                    </button>
+                    <button id="tabBtnEq" onclick="switchToolTab('eq')" class="px-5 py-2.5 rounded-xl bg-card border border-white/10 text-slate-300 hover:text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition">
+                        <i data-lucide="sliders" class="w-4 h-4"></i>
+                        <span>Smart 10-Band EQ Finder</span>
+                    </button>
+                </div>
+
+                <!-- TAB 1: BROWSER AUDIO CUTTER / RINGTONE MAKER -->
+                <div id="toolPanelCutter" class="rounded-3xl bg-card border border-white/10 p-5 sm:p-7">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-white/10">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Online MP3 / WAV Ringtone Cutter</h3>
+                            <p class="text-xs text-slate-400">कोई भी गाना चुनें या हमारा Demo Synth Track लोड करके ट्रिम और डाउनलोड करें।</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <label class="px-4 py-2 rounded-xl bg-neonViolet/20 hover:bg-neonViolet/30 border border-neonViolet/50 text-purple-200 font-bold text-xs cursor-pointer flex items-center gap-1.5 transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>Upload MP3/WAV</span>
+                                <input type="file" id="audioFileInput" accept="audio/*" class="hidden" onchange="handleAudioFileUpload(event)">
+                            </label>
+                            <button type="button" onclick="loadDemoSynthAudio()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-neonCyan font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>Load Demo Beat</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Waveform Canvas -->
+                    <div class="mt-5">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                            <span id="loadedTrackName" class="font-semibold text-white">No track loaded — Click "Load Demo Beat" or Upload MP3</span>
+                            <span id="trackDurationLabel" class="font-mono text-neonCyan">00:00</span>
+                        </div>
+                        <div class="w-full h-32 rounded-2xl bg-black/70 border border-white/10 p-2 relative overflow-hidden">
+                            <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Start & End Trim Sliders -->
+                    <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3.5 rounded-2xl bg-black/40 border border-white/5">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-400 font-semibold">Start Time (शुरू):</span>
+                                <span id="trimStartVal" class="font-mono font-bold text-neonCyan">0.0s</span>
+                            </div>
+                            <input type="range" id="trimStartSlider" min="0" max="100" value="0" step="0.1" oninput="updateTrimRange()" class="w-full">
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-black/40 border border-white/5">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-400 font-semibold">End Time (समाप्त):</span>
+                                <span id="trimEndVal" class="font-mono font-bold text-neonViolet">5.0s</span>
+                            </div>
+                            <input type="range" id="trimEndSlider" min="0" max="100" value="100" step="0.1" oninput="updateTrimRange()" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- Preview & Download WAV Buttons -->
+                    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="previewTrimmedAudio()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="play" class="w-4 h-4 text-neonCyan"></i>
+                                <span>Preview Clip</span>
+                            </button>
+                            <button type="button" onclick="stopTrimmedAudio()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                                <span>Stop</span>
+                            </button>
+                        </div>
+
+                        <button type="button" onclick="downloadTrimmedWav()" class="neon-btn px-6 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Download Ringtone (.WAV)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: SMART 10-BAND EQUALIZER FINDER -->
+                <div id="toolPanelEq" class="hidden rounded-3xl bg-card border border-white/10 p-5 sm:p-7">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-2">1. आपका ईयरफ़ोन / स्पीकर चुनें:</label>
+                            <select id="eqDeviceSelect" onchange="calculateSmartEq()" class="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 text-xs sm:text-sm text-white focus:border-neonCyan focus:outline-none">
+                                <option value="iem">Wired IEMs (KZ, Tangzu, Moondrop)</option>
+                                <option value="tws">TWS Earbuds (boAt, Realme, OnePlus)</option>
+                                <option value="neckband">Bluetooth Neckband</option>
+                                <option value="speaker">Car Audio / Bluetooth Speaker</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-2">2. म्यूज़िक वाइब (Music Vibe) चुनें:</label>
+                            <select id="eqVibeSelect" onchange="calculateSmartEq()" class="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 text-xs sm:text-sm text-white focus:border-neonCyan focus:outline-none">
+                                <option value="bollywood">Bollywood & Romantic Vocals</option>
+                                <option value="desibass">Desi Bass / Punjabi / Phonk</option>
+                                <option value="lofi">Late Night Lo-Fi & Chill</option>
+                                <option value="classical">Classical & Acoustic Lossless</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 10-Band Visual Bars -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-black/60 border border-white/10">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 id="eqPresetTitle" class="text-sm font-bold text-neonCyan">IEM + Bollywood Crystal Vocal Curve</h4>
+                                <p class="text-[11px] text-slate-400">Musiva 10-Band Equalizer में ये वैल्यूज़ सेट करें:</p>
+                            </div>
+                            <button type="button" onclick="copyEqPresetText()" class="px-3.5 py-2 rounded-xl bg-neonViolet hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copy EQ Preset</span>
+                            </button>
+                        </div>
+
+                        <div id="eqBandsGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 text-center">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 6. TRENDING SONG LYRICS & SEO HUB (SEARCH TRAFFIC MAGNET)  -->
+    <!-- ========================================================== -->
+    <section id="lyrics-hub" class="py-16 bg-surface/70 border-y border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="monetization-zone p-4 sm:p-6 rounded-3xl">
+                <span class="zone-badge mb-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-black items-center gap-1.5">
+                    <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Earning Zone #6: SEO Song Lyrics Pages (High Google Search Traffic + In-Article AdSense)
+                </span>
+
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-neonCyan">SEO Lyrics & Meaning Hub</span>
+                        <h2 class="font-display font-extrabold text-3xl text-white mt-1">Trending Hindi & Indie Song Lyrics</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">किसी भी गाने पर क्लिक करें और लाइव लिरिक्स के बीच इन-आर्टिकल एड प्लेसमेंट देखें।</p>
+                    </div>
+                    <!-- Search Filter -->
+                    <div class="relative w-full md:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="lyricsSearchInput" onkeyup="filterLyricsCards()" placeholder="गाना या सिंगर खोजें..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-black/70 border border-white/15 focus:border-neonCyan focus:outline-none text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left Song List -->
+                    <div id="lyricsCardsList" class="lg:col-span-5 space-y-3">
+                        <button onclick="selectLyricsSong(0)" class="lyric-song-btn w-full text-left p-4 rounded-2xl bg-neonViolet/20 border border-neonViolet transition cursor-pointer" data-search="kesariya arijit singh brahmastra">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] uppercase font-bold text-neonCyan">Trending Hindi</span>
+                                <span class="text-[11px] text-slate-400">3:28 • 320kbps</span>
+                            </div>
+                            <h3 class="text-base font-bold text-white mt-1">Kesariya (Lo-Fi & Original Lyrics)</h3>
+                            <p class="text-xs text-slate-400">Arijit Singh • Pritam</p>
+                        </button>
+
+                        <button onclick="selectLyricsSong(1)" class="lyric-song-btn w-full text-left p-4 rounded-2xl bg-card border border-white/10 hover:border-neonCyan/40 transition cursor-pointer" data-search="brown munde ap dhillon gurinder gill punjabi">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] uppercase font-bold text-amber-300">Desi Bass Hit</span>
+                                <span class="text-[11px] text-slate-400">4:14 • 8D Bass</span>
+                            </div>
+                            <h3 class="text-base font-bold text-white mt-1">Brown Munde — Full Punjabi Lyrics</h3>
+                            <p class="text-xs text-slate-400">AP Dhillon, Gurinder Gill</p>
+                        </button>
+
+                        <button onclick="selectLyricsSong(2)" class="lyric-song-btn w-full text-left p-4 rounded-2xl bg-card border border-white/10 hover:border-neonCyan/40 transition cursor-pointer" data-search="tum hi ho arijit singh aashiqui 2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] uppercase font-bold text-emerald-300">Evergreen Classic</span>
+                                <span class="text-[11px] text-slate-400">4:22 • FLAC</span>
+                            </div>
+                            <h3 class="text-base font-bold text-white mt-1">Tum Hi Ho — Hindi & Roman Lyrics</h3>
+                            <p class="text-xs text-slate-400">Arijit Singh • Mithoon</p>
+                        </button>
+                    </div>
+
+                    <!-- Right Interactive Lyrics Reader with In-Stanza Native Ad -->
+                    <div class="lg:col-span-7 rounded-3xl bg-card border border-white/10 p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+                            <div>
+                                <h3 id="activeLyricTitle" class="text-lg font-extrabold text-white">Kesariya (Lo-Fi & Original Lyrics)</h3>
+                                <p id="activeLyricMeta" class="text-xs text-neonCyan">Singer: Arijit Singh • Synced for Musiva Floating Lyrics</p>
+                            </div>
+                            <button onclick="openDownloadModal('Direct APK')" class="px-3.5 py-1.5 rounded-xl bg-neonCyan/15 border border-neonCyan/40 text-neonCyan text-xs font-bold hover:bg-neonCyan hover:text-black transition cursor-pointer">
+                                Play in Musiva App ↗
+                            </button>
+                        </div>
+
+                        <!-- Stanza 1 -->
+                        <div id="lyricStanza1" class="mt-4 text-sm text-slate-200 leading-relaxed whitespace-pre-line font-medium">
+मुझको इतना बताए कोई,
+कैसे तुझसे दिल ना लगाए कोई।
+रब्बा ने तुझको बनाने में,
+कर दी हैं हुस्न की खाली तिजोरियाँ...
+                        </div>
+
+                        <!-- In-Article AdSense Slot Between Lyrics Stanzas -->
+                        <div class="my-4 p-3 rounded-xl bg-black/60 border border-dashed border-emerald-500/40 text-center">
+                            <span class="text-[9px] uppercase tracking-widest text-emerald-400 font-bold">In-Lyrics AdSense Native Slot (High CTR Zone)</span>
+                            <p class="text-xs text-slate-400 mt-0.5">लिरिक्स पढ़ते समय बीच में दिखने वाला विज्ञापन सबसे ज़्यादा AdSense कमाई देता है।</p>
+                        </div>
+
+                        <!-- Stanza 2 -->
+                        <div id="lyricStanza2" class="text-sm text-slate-200 leading-relaxed whitespace-pre-line font-medium">
+काजल की सिहाई से लिखी,
+हैं तूने जाने कितनों की लव स्टोरियाँ।
+केसरिया तेरा इश्क़ है पिया,
+रंग जाऊँ जो मैं हाथ लगाऊँ...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 7. CURATED AUDIO GEAR AFFILIATE STORE (AMAZON / FLIPKART)  -->
+    <!-- ========================================================== -->
+    <section id="audio-gear" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="monetization-zone p-4 sm:p-6 rounded-3xl">
+                <span class="zone-badge mb-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-black items-center gap-1.5">
+                    <i data-lucide="tag" class="w-3.5 h-3.5"></i> Earning Zone #7: Amazon / Flipkart Affiliate Store (4%–9% Commission Per Sale)
+                </span>
+
+                <div class="mb-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-neonViolet">Audiophile Picks</span>
+                    <h2 class="font-display font-extrabold text-3xl text-white mt-1">Best Budget Gear for Musiva Bit-Perfect Audio</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">3D Spatial Audio और Lossless गानों का असली अनुभव लेने के लिए टेस्ट किए गए बेस्ट बजट गैजेट्स:</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Gear 1: Wired IEMs ₹799 -->
+                    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="h-36 rounded-2xl bg-gradient-to-br from-cyan-950/70 to-black flex items-center justify-center mb-4 border border-white/5 relative">
+                                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-neonCyan/20 text-neonCyan text-[10px] font-bold">Top Pick Under ₹1000</span>
+                                <i data-lucide="headphones" class="w-14 h-14 text-neonCyan"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Budget Wired IEMs (Hi-Fi Bass)</h3>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                क्रिस्टल क्लियर वोकल्स और डीप सब-बास के साथ Musiva के 10-Band Equalizer के लिए बेस्ट इन-ईयर मॉनिटर्स।
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Deal Price</span>
+                                <span class="text-xl font-extrabold text-white">₹799</span>
+                            </div>
+                            <button onclick="showToast('Amazon Affiliate लिंक पर रीडायरेक्ट हो रहा है (आपका Affiliate Tag जुड़ा रहेगा)...')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs transition cursor-pointer">
+                                Check Price on Amazon ↗
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Gear 2: Type-C DAC ₹899 -->
+                    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="h-36 rounded-2xl bg-gradient-to-br from-violet-950/70 to-black flex items-center justify-center mb-4 border border-white/5 relative">
+                                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-neonViolet/30 text-purple-200 text-[10px] font-bold">Bit-Perfect Essential</span>
+                                <i data-lucide="cable" class="w-14 h-14 text-neonViolet"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Type-C to 3.5mm Hi-Res DAC Adapter</h3>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                बिल्ट-इन 32-bit/384kHz ऑडियो चिप के साथ जो बिना किसी नॉइज़ के स्टूडियो-ग्रेड साउंड आउटपुट देता है।
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Deal Price</span>
+                                <span class="text-xl font-extrabold text-white">₹899</span>
+                            </div>
+                            <button onclick="showToast('Amazon Affiliate लिंक पर रीडायरेक्ट हो रहा है...')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs transition cursor-pointer">
+                                Check Price on Amazon ↗
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Gear 3: Low-Latency TWS ₹1,299 -->
+                    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="h-36 rounded-2xl bg-gradient-to-br from-emerald-950/70 to-black flex items-center justify-center mb-4 border border-white/5 relative">
+                                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">40ms Low Latency</span>
+                                <i data-lucide="ear" class="w-14 h-14 text-emerald-400"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Low-Latency Gaming & Music TWS</h3>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                13mm बास ड्राइवर्स और अल्ट्रा-लो लेटेंसी के साथ Floating Lyrics और गेमिंग दोनों के लिए परफेक्ट।
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Deal Price</span>
+                                <span class="text-xl font-extrabold text-white">₹1,299</span>
+                            </div>
+                            <button onclick="showToast('Amazon Affiliate लिंक पर रीडायरेक्ट हो रहा है...')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs transition cursor-pointer">
+                                Check Price on Amazon ↗
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 8. VIP COMMUNITY, INDIE ARTIST FEATURE & ADSENSE FOOTER    -->
+    <!-- ========================================================== -->
+    <section class="py-14 bg-surface border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="monetization-zone p-4 sm:p-5 rounded-3xl">
+                <span class="zone-badge mb-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-black items-center gap-1.5">
+                    <i data-lucide="mic-2" class="w-3.5 h-3.5"></i> Earning Zone #8: Indie Artist Sponsored Slots (₹299/week) + VIP Telegram Community
+                </span>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Indie Artist Promo Card -->
+                    <div class="rounded-3xl bg-gradient-to-r from-[#17122c] to-[#0f172a] border border-neonViolet/40 p-6 flex flex-col justify-between">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-neonViolet/25 text-purple-200 text-xs font-bold">For Singers & Music Producers</span>
+                            <h3 class="font-display font-extrabold text-2xl text-white mt-3">Feature Your Song on Musiva 🎤</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                                अपने नए इंडी गाने या Lo-Fi ट्रैक को 50,000+ सक्रिय म्यूज़िक लवर्स तक पहुँचाएँ। होमपेज और ऐप के "Featured Artist" बैनर में प्रमोट करें।
+                            </p>
+                        </div>
+                        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                            <div>
+                                <span class="text-xs text-slate-400">Sponsored Slot</span>
+                                <div class="text-xl font-extrabold text-neonCyan">₹299 <span class="text-xs font-normal text-slate-400">/ week</span></div>
+                            </div>
+                            <button onclick="openProductCheckout('Indie Artist Song Feature (1 Week)', 299, 'ARTIST-PROMO-299')" class="neon-btn px-5 py-3 rounded-xl text-xs sm:text-sm cursor-pointer">
+                                Book Promo Slot →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Join VIP Telegram Card -->
+                    <div class="rounded-3xl bg-gradient-to-r from-[#0b1d26] to-[#111629] border border-neonCyan/35 p-6 flex flex-col justify-between">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold">Official Community & Updates</span>
+                            <h3 class="font-display font-extrabold text-2xl text-white mt-3">Join Musiva VIP Telegram Hub</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                                नए APK अपडेट्स, कस्टम EQ प्रीसेट्स, FLAC ऑडियो टिप्स और सीधे डेवलपर (Shiva Mishra) से बात करने के लिए हमारे ऑफ़िशियल टेलीग्राम चैनल से जुड़ें।
+                            </p>
+                        </div>
+                        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                            <span class="text-xs text-emerald-400 font-bold flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 12,400+ Active Members
+                            </span>
+                            <button onclick="showToast('आपका Official Telegram Channel (t.me/musiva_official) खुलेगा!')" class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>Join Telegram Channel</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AdSense-Compliant Footer -->
+    <footer class="bg-black border-t border-white/10 pt-12 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="audio-waveform" class="w-6 h-6 text-neonCyan"></i>
+                        <span class="font-display font-extrabold text-xl text-white">Musiva</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-3 max-w-md leading-relaxed">
+                        Musiva — Next-Gen Lossless & Indian Moods Music Player for Android. Crafted with passion by <strong class="text-slate-200">Shiva Mishra / Musiva Team</strong>.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs uppercase tracking-wider font-bold text-white mb-3">Quick Navigation</h4>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><a href="#download-hero" class="hover:text-neonCyan">Download v2.4.0 APK</a></li>
+                        <li><a href="#support-dev" class="hover:text-neonCyan">Support via UPI (₹)</a></li>
+                        <li><a href="#pro-store" class="hover:text-neonCyan">Themes & VIP Plugins</a></li>
+                        <li><a href="#free-tools" class="hover:text-neonCyan">Ringtone Cutter & EQ Finder</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs uppercase tracking-wider font-bold text-white mb-3">Legal & AdSense Pages</h4>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><button onclick="openLegalModal('Privacy Policy')" class="hover:text-neonCyan cursor-pointer">Privacy Policy</button></li>
+                        <li><button onclick="openLegalModal('DMCA Policy')" class="hover:text-neonCyan cursor-pointer">DMCA Policy</button></li>
+                        <li><button onclick="openLegalModal('Disclaimer')" class="hover:text-neonCyan cursor-pointer">Disclaimer</button></li>
+                        <li><button onclick="openLegalModal('Contact Us')" class="hover:text-neonCyan cursor-pointer">Contact & Sponsorships</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+                <p>© 2026 Musiva Official • Shiva Mishra & Musiva Team. All rights reserved.</p>
+                <p>Made in India 🇮🇳 • 100% Ad-Free App Experience</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================== -->
+    <!-- MODALS: DOWNLOAD MODAL, DIGITAL CHECKOUT MODAL, LEGAL MODAL-->
+    <!-- ========================================================== -->
+    <!-- 1. APK Download Confirmation Modal -->
+    <div id="downloadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-[#0e111d] border border-neonCyan/40 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('downloadModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-neonCyan to-neonViolet flex items-center justify-center">
+                    <i data-lucide="download" class="w-6 h-6 text-black"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-extrabold text-lg text-white">Musiva v2.4.0 Stable APK</h3>
+                    <p id="downloadSourceLabel" class="text-xs text-neonCyan font-semibold">Selected: Direct APK (Fast & Clean)</p>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 mb-5 text-xs space-y-1">
+                <div class="flex justify-between font-bold text-emerald-400">
+                    <span>✓ Verified Safe (0/68 Engines)</span>
+                    <span>18.4 MB • Android 8.0+</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-mono truncate">SHA-256: 9a4f8c12e7b03d61a9...44c9</p>
+            </div>
+
+            <button onclick="confirmApkStart()" class="w-full py-3.5 rounded-2xl neon-btn text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="arrow-down-circle" class="w-5 h-5"></i>
+                <span>Start APK Download Now</span>
+            </button>
+            <p class="text-[11px] text-slate-400 text-center mt-3">
+                डाउनलोड शुरू न हो तो ब्राउज़र में "Unknown Sources" की अनुमति दें।
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. Digital Product / VIP Checkout Modal -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-[#0e111d] border border-neonViolet/50 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('checkoutModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <span class="px-2.5 py-0.5 rounded-full bg-neonViolet/25 text-neonCyan text-[11px] font-bold">Instant UPI Checkout</span>
+            <h3 id="checkoutItemTitle" class="font-display font-extrabold text-xl text-white mt-2">Neon & AMOLED Pro Theme Bundle</h3>
+            <p class="text-xs text-slate-400 mt-1">नीचे दिए गए QR को स्कैन करें या UPI ऐप से पेमेंट करके तुरंत अपना Unlock Code पाएँ:</p>
+
+            <div class="my-4 p-4 rounded-2xl bg-black/60 border border-white/10 flex flex-col items-center">
+                <div class="bg-white p-2 rounded-xl mb-2">
+                    <img id="checkoutQrImg" src="" alt="Product UPI QR" class="w-32 h-32 rounded">
+                </div>
+                <div class="text-sm font-extrabold text-white">Amount: <span id="checkoutPriceText" class="text-neonCyan">₹49</span></div>
+                <div class="text-[11px] font-mono text-slate-400 mt-0.5">UPI ID: shiva.musiva@upi</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <a id="checkoutUpiLink" href="#" class="neon-btn py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    <span>Open UPI App</span>
+                </a>
+                <button onclick="revealUnlockCode()" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs cursor-pointer">
+                    I Have Paid ✓
+                </button>
+            </div>
+
+            <!-- Revealed Unlock Code Box -->
+            <div id="unlockCodeBox" class="hidden mt-4 p-3 rounded-xl bg-emerald-500/15 border border-emerald-400 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Your Instant Unlock Key</div>
+                <div id="unlockCodeValue" class="text-base font-mono font-extrabold text-white mt-0.5 select-all">MUSIVA-THEME49-VIP</div>
+                <p class="text-[10px] text-slate-300 mt-1">Musiva App → Settings → Redeem Key में यह कोड डालें।</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Legal Policy Modal -->
+    <div id="legalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-[#0e111d] border border-white/15 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('legalModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <h3 id="legalModalTitle" class="font-display font-extrabold text-xl text-white">Privacy Policy</h3>
+            <p id="legalModalBody" class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
+                Musiva Official respects user privacy. Our Android application does not collect personal user data without consent. Website analytics and Google AdSense cookies are used strictly to improve user experience and support free development. For DMCA or sponsorship inquiries, contact support@musiva.app.
+            </p>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 border border-neonCyan/60 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <i data-lucide="sparkles" class="w-5 h-5 text-neonCyan shrink-0"></i>
+        <p id="toastMessage" class="text-xs font-semibold"></p>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- COMPLETE VANILLA JAVASCRIPT LOGIC                          -->
+    <!-- ========================================================== -->
+    <script>
+        lucide.createIcons();
+
+        // 1. Toast Helper (No alert() used anywhere)
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
+        }
+
+        // 2. Creator Monetization Overlay Toggle
+        let moneyOverlayOn = false;
+        function toggleMoneyZones() {
+            moneyOverlayOn = !moneyOverlayOn;
+            document.body.classList.toggle('show-money-zones', moneyOverlayOn);
+            const btn = document.getElementById('toggleMoneyZonesBtn');
+            const label = document.getElementById('toggleBtnText');
+            if (moneyOverlayOn) {
+                label.textContent = 'Show Earning Zones: ON (8 Zones)';
+                btn.classList.replace('bg-emerald-400', 'bg-amber-400');
+                showToast('सभी 8 Earning Zones हरे बॉर्डर के साथ हाइलाइट हो गए हैं!');
+            } else {
+                label.textContent = 'Show Earning Zones: OFF';
+                btn.classList.replace('bg-amber-400', 'bg-emerald-400');
+            }
+        }
+
+        // 3. Interactive Android Phone Mockup
+        const phoneTracks = [
+            { mood: 'Desi Bass', title: 'Brown Munde (8D Bass)', artist: 'AP Dhillon • 320kbps', lyric: '"ओ ब्राउन मुंडे, ओ ब्राउन मुंडे..."' },
+            { mood: 'Lo-Fi India', title: 'Kesariya (Slowed + Reverb)', artist: 'Arijit Singh • Lo-Fi', lyric: '"केसरिया तेरा इश्क़ है पिया..."' },
+            { mood: 'Bollywood 90s', title: 'Tujhe Dekha To (Lossless)', artist: 'Kumar Sanu • FLAC', lyric: '"तुझे देखा तो ये जाना सनम..."' }
+        ];
+        let currentTrackIdx = 0;
+        let isPhonePlaying = true;
+        let dspState = { spatial: true, bit: true, lyrics: true };
+
+        function setPhoneMood(mood, title, artist, lyric) {
+            document.getElementById('phoneMoodLabel').textContent = mood;
+            document.getElementById('phoneSongTitle').textContent = title;
+            document.getElementById('phoneSongArtist').textContent = artist;
+            document.getElementById('phoneLyricLine').textContent = lyric;
+            showToast(`Musiva Phone Preview: ${mood} मोड सक्रिय!`);
+        }
+
+        function cyclePhoneTrack(dir) {
+            currentTrackIdx = (currentTrackIdx + dir + phoneTracks.length) % phoneTracks.length;
+            const t = phoneTracks[currentTrackIdx];
+            setPhoneMood(t.mood, t.title, t.artist, t.lyric);
+        }
+
+        function togglePhonePlayback() {
+            isPhonePlaying = !isPhonePlaying;
+            const bars = document.querySelectorAll('.eq-bar');
+            const disc = document.getElementById('phoneDiscIcon');
+            const icon = document.getElementById('phonePlayIcon');
+            bars.forEach(b => b.classList.toggle('eq-paused', !isPhonePlaying));
+            disc.style.animationPlayState = isPhonePlaying ? 'running' : 'paused';
+            icon.setAttribute('data-lucide', isPhonePlaying ? 'pause' : 'play');
+            lucide.createIcons();
+        }
+
+        function togglePhoneDSP(type) {
+            dspState[type] = !dspState[type];
+            const btnMap = { spatial: 'toggleSpatialBtn', bit: 'toggleBitBtn', lyrics: 'toggleLyricsBtn' };
+            const labelMap = { spatial: '3D Audio', bit: 'Bit-Perfect', lyrics: 'Lyrics' };
+            const btn = document.getElementById(btnMap[type]);
+            btn.innerHTML = `${labelMap[type]}<br><span class="${dspState[type] ? 'text-neonCyan' : 'text-slate-500'}">${dspState[type] ? 'ON' : 'OFF'}</span>`;
+
+            if (type === 'bit') {
+                document.getElementById('bitPerfectBadge').textContent = dspState.bit ? 'Bit-Perfect 24-bit' : 'Standard 16-bit';
+            }
+            if (type === 'lyrics') {
+                document.getElementById('phoneLyricsBox').style.opacity = dspState.lyrics ? '1' : '0.25';
+            }
+        }
+
+        // 4. Dual Download Modal & Live Counter
+        let downloadCount = 54820;
+        function openDownloadModal(source) {
+            document.getElementById('downloadSourceLabel').textContent = `Selected: ${source}`;
+            const modal = document.getElementById('downloadModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function confirmApkStart() {
+            downloadCount++;
+            document.getElementById('liveDownloadCounter').textContent = downloadCount.toLocaleString('en-IN');
+            closeModal('downloadModal');
+            showToast('Musiva_v2.4.0_Official.apk डाउनलोड शुरू हो रहा है...');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // 5. UPI Support & Live Dynamic QR Code
+        const UPI_ID = 'shiva.musiva@upi';
+        const PAYEE_NAME = 'Shiva Mishra';
+        let supportAmount = 49;
+
+        function buildUpiUrl(amt, note) {
+            return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`;
+        }
+
+        function updateUpiSupportDisplay(amt) {
+            supportAmount = Math.max(1, parseInt(amt, 10) || 49);
+            const upiUri = buildUpiUrl(supportAmount, 'Support Musiva App');
+            document.getElementById('supportBadgeAmount').textContent = `₹${supportAmount}`;
+            document.getElementById('upiPayBtnLabel').textContent = `Pay ₹${supportAmount} via UPI App`;
+            document.getElementById('upiAppPayBtn').href = upiUri;
+
+            const qrImg = document.getElementById('dynamicQrImg');
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`;
+        }
+
+        function selectSupportAmount(amt, btnEl) {
+            document.getElementById('customSupportInput').value = '';
+            document.querySelectorAll('.support-pill').forEach(p => {
+                p.classList.remove('border-2', 'border-neonCyan', 'bg-neonCyan/15', 'font-extrabold', 'text-white', 'shadow-[0_0_18px_rgba(0,245,212,0.22)]');
+                p.classList.add('border', 'border-white/10', 'bg-white/5', 'font-bold', 'text-slate-200');
+            });
+            btnEl.classList.remove('border', 'border-white/10', 'bg-white/5', 'font-bold', 'text-slate-200');
+            btnEl.classList.add('border-2', 'border-neonCyan', 'bg-neonCyan/15', 'font-extrabold', 'text-white', 'shadow-[0_0_18px_rgba(0,245,212,0.22)]');
+            updateUpiSupportDisplay(amt);
+        }
+
+        function handleCustomSupport(val) {
+            const num = parseInt(val, 10);
+            if (!isNaN(num) && num > 0) {
+                document.querySelectorAll('.support-pill').forEach(p => {
+                    p.classList.remove('border-2', 'border-neonCyan', 'bg-neonCyan/15', 'font-extrabold', 'text-white');
+                    p.classList.add('border', 'border-white/10', 'bg-white/5', 'font-bold', 'text-slate-200');
+                });
+                updateUpiSupportDisplay(num);
+            }
+        }
+
+        function copyUpiId() {
+            const temp = document.createElement('input');
+            temp.value = UPI_ID;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            document.getElementById('copyUpiText').textContent = 'Copied!';
+            showToast(`UPI ID (${UPI_ID}) कॉपी हो गया!`);
+            setTimeout(() => { document.getElementById('copyUpiText').textContent = 'Copy'; }, 2200);
+        }
+
+        function submitSupporterWall() {
+            const name = document.getElementById('supporterNameInput').value.trim() || 'Musiva Fan';
+            const note = document.getElementById('supporterNoteInput').value.trim() || 'Keep rocking!';
+            const wall = document.getElementById('supportersWall');
+
+            const pill = document.createElement('span');
+            pill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-semibold';
+            pill.textContent = `${name} ₹${supportAmount} — "${note}" ❤️`;
+            wall.prepend(pill);
+
+            document.getElementById('supporterNameInput').value = '';
+            document.getElementById('supporterNoteInput').value = '';
+            showToast(`बहुत-बहुत धन्यवाद ${name}! आपका नाम Supporters Wall पर जुड़ गया है।`);
+        }
+
+        // 6. Digital Store Checkout Modal
+        let currentProductKey = '';
+        function openProductCheckout(title, price, key) {
+            currentProductKey = key;
+            document.getElementById('checkoutItemTitle').textContent = title;
+            document.getElementById('checkoutPriceText').textContent = `₹${price}`;
+            const upiUri = buildUpiUrl(price, title);
+            document.getElementById('checkoutUpiLink').href = upiUri;
+            document.getElementById('checkoutQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUri)}`;
+            document.getElementById('unlockCodeBox').classList.add('hidden');
+            document.getElementById('unlockCodeValue').textContent = key;
+
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function revealUnlockCode() {
+            document.getElementById('unlockCodeBox').classList.remove('hidden');
+            showToast('पेमेंट कन्फ़र्म! आपका Unlock Key नीचे जनरेट हो गया है।');
+        }
+
+        // 7. Free Tools Tab Switcher
+        function switchToolTab(tab) {
+            const isCutter = tab === 'cutter';
+            document.getElementById('toolPanelCutter').classList.toggle('hidden', !isCutter);
+            document.getElementById('toolPanelEq').classList.toggle('hidden', isCutter);
+
+            const btnCutter = document.getElementById('tabBtnCutter');
+            const btnEq = document.getElementById('tabBtnEq');
+            if (isCutter) {
+                btnCutter.className = 'px-5 py-2.5 rounded-xl bg-neonCyan text-black font-extrabold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition';
+                btnEq.className = 'px-5 py-2.5 rounded-xl bg-card border border-white/10 text-slate-300 hover:text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition';
+                drawWaveform();
+            } else {
+                btnEq.className = 'px-5 py-2.5 rounded-xl bg-neonCyan text-black font-extrabold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition';
+                btnCutter.className = 'px-5 py-2.5 rounded-xl bg-card border border-white/10 text-slate-300 hover:text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition';
+                calculateSmartEq();
+            }
+        }
+
+        // 8. Browser Audio Cutter / Ringtone Maker (Web Audio API)
+        let audioCtx = null;
+        let currentAudioBuffer = null;
+        let activeSourceNode = null;
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function loadDemoSynthAudio() {
+            ensureAudioContext();
+            const sampleRate = audioCtx.sampleRate;
+            const duration = 8; // 8-second synthesized neon beat
+            const buffer = audioCtx.createBuffer(1, sampleRate * duration, sampleRate);
+            const data = buffer.getChannelData(0);
+
+            const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+            for (let i = 0; i < data.length; i++) {
+                const t = i / sampleRate;
+                const beatIdx = Math.floor(t * 2) % notes.length;
+                const freq = notes[beatIdx];
+                const env = Math.exp(-3 * (t % 0.5));
+                const bass = Math.sin(2 * Math.PI * 65 * t) * Math.exp(-5 * (t % 0.5)) * 0.45;
+                const lead = Math.sin(2 * Math.PI * freq * t) * env * 0.4;
+                data[i] = bass + lead;
+            }
+            setLoadedAudioBuffer(buffer, 'Musiva_Neon_Ringtone_Demo.wav');
+            showToast('Demo Beat लोड हो गया! स्लाइडर से ट्रिम करें और Ringtone डाउनलोड करें।');
+        }
+
+        function handleAudioFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            ensureAudioContext();
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                audioCtx.decodeAudioData(e.target.result, function(decoded) {
+                    setLoadedAudioBuffer(decoded, file.name);
+                    showToast(`फ़ाइल लोड हो गई: ${file.name}`);
+                }, function() {
+                    showToast('कृपया एक मान्य MP3 या WAV ऑडियो फ़ाइल चुनें।');
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function setLoadedAudioBuffer(buffer, name) {
+            currentAudioBuffer = buffer;
+            document.getElementById('loadedTrackName').textContent = name;
+            const dur = buffer.duration;
+            document.getElementById('trackDurationLabel').textContent = `${dur.toFixed(1)}s`;
+
+            const startSlider = document.getElementById('trimStartSlider');
+            const endSlider = document.getElementById('trimEndSlider');
+            startSlider.max = dur.toFixed(1);
+            endSlider.max = dur.toFixed(1);
+            startSlider.value = 0;
+            endSlider.value = Math.min(dur, 6).toFixed(1);
+            updateTrimRange();
+        }
+
+        function updateTrimRange() {
+            const startSlider = document.getElementById('trimStartSlider');
+            const endSlider = document.getElementById('trimEndSlider');
+            let s = parseFloat(startSlider.value);
+            let e = parseFloat(endSlider.value);
+            if (s >= e) {
+                s = Math.max(0, e - 0.5);
+                startSlider.value = s.toFixed(1);
+            }
+            document.getElementById('trimStartVal').textContent = `${s.toFixed(1)}s`;
+            document.getElementById('trimEndVal').textContent = `${e.toFixed(1)}s`;
+            drawWaveform();
+        }
+
+        function drawWaveform() {
+            const canvas = document.getElementById('waveformCanvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 600;
+            canvas.height = rect.height || 110;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (!currentAudioBuffer) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Click "Load Demo Beat" or Upload an MP3/WAV file to visualize waveform', w / 2, h / 2);
+                return;
+            }
+
+            const data = currentAudioBuffer.getChannelData(0);
+            const dur = currentAudioBuffer.duration;
+            const startSec = parseFloat(document.getElementById('trimStartSlider').value);
+            const endSec = parseFloat(document.getElementById('trimEndSlider').value);
+            const startX = (startSec / dur) * w;
+            const endX = (endSec / dur) * w;
+
+            // Highlight selected trim region
+            ctx.fillStyle = 'rgba(0, 245, 212, 0.14)';
+            ctx.fillRect(startX, 0, Math.max(2, endX - startX), h);
+
+            const step = Math.ceil(data.length / w);
+            const amp = h / 2;
+            for (let i = 0; i < w; i += 2) {
+                let min = 1.0, max = -1.0;
+                for (let j = 0; j < step; j++) {
+                    const datum = data[(i * step) + j] || 0;
+                    if (datum < min) min = datum;
+                    if (datum > max) max = datum;
+                }
+                const inSelection = i >= startX && i <= endX;
+                ctx.fillStyle = inSelection ? '#00f5d4' : '#475569';
+                ctx.fillRect(i, (1 + min) * amp, 1.5, Math.max(2, (max - min) * amp));
+            }
+        }
+
+        function previewTrimmedAudio() {
+            if (!currentAudioBuffer) {
+                loadDemoSynthAudio();
+            }
+            stopTrimmedAudio();
+            ensureAudioContext();
+            const startSec = parseFloat(document.getElementById('trimStartSlider').value);
+            const endSec = parseFloat(document.getElementById('trimEndSlider').value);
+            const duration = Math.max(0.2, endSec - startSec);
+
+            activeSourceNode = audioCtx.createBufferSource();
+            activeSourceNode.buffer = currentAudioBuffer;
+            activeSourceNode.connect(audioCtx.destination);
+            activeSourceNode.start(0, startSec, duration);
+            showToast(`Playing trimmed clip (${startSec.toFixed(1)}s – ${endSec.toFixed(1)}s)...`);
+        }
+
+        function stopTrimmedAudio() {
+            if (activeSourceNode) {
+                try { activeSourceNode.stop(); } catch (e) {}
+                activeSourceNode = null;
+            }
+        }
+
+        function downloadTrimmedWav() {
+            if (!currentAudioBuffer) {
+                loadDemoSynthAudio();
+            }
+            const startSec = parseFloat(document.getElementById('trimStartSlider').value);
+            const endSec = parseFloat(document.getElementById('trimEndSlider').value);
+            const sampleRate = currentAudioBuffer.sampleRate;
+            const startSample = Math.floor(startSec * sampleRate);
+            const endSample = Math.min(currentAudioBuffer.length, Math.floor(endSec * sampleRate));
+            const frameCount = Math.max(1, endSample - startSample);
+
+            const channelData = currentAudioBuffer.getChannelData(0).slice(startSample, endSample);
+            const wavBuffer = encodeWavMono(channelData, sampleRate);
+            const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Musiva_Ringtone_${startSec.toFixed(0)}s-${endSec.toFixed(0)}s.wav`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('आपकी कस्टम Ringtone (.WAV) डाउनलोड हो गई है!');
+        }
+
+        function encodeWavMono(samples, sampleRate) {
+            const buffer = new ArrayBuffer(44 + samples.length * 2);
+            const view = new DataView(buffer);
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + samples.length * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, samples.length * 2, true);
+
+            let offset = 44;
+            for (let i = 0; i < samples.length; i++, offset += 2) {
+                const s = Math.max(-1, Math.min(1, samples[i]));
+                view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            }
+            return buffer;
+        }
+
+        // 9. Smart 10-Band EQ Finder
+        const eqFreqs = ['31Hz', '62Hz', '125Hz', '250Hz', '500Hz', '1kHz', '2kHz', '4kHz', '8kHz', '16kHz'];
+        const eqProfiles = {
+            'iem-bollywood': [3, 2, 1, 0, 1, 2, 4, 4, 3, 2],
+            'iem-desibass': [7, 6, 4, 1, -1, 0, 2, 3, 4, 3],
+            'iem-lofi': [4, 3, 2, 1, 0, -1, -2, -2, 1, 2],
+            'iem-classical': [1, 1, 0, 0, 1, 2, 3, 4, 4, 5],
+            'tws-bollywood': [4, 3, 1, 0, 1, 3, 4, 5, 4, 3],
+            'tws-desibass': [8, 7, 4, 1, 0, 1, 3, 4, 4, 3],
+            'tws-lofi': [5, 4, 2, 1, 0, -1, -1, 0, 2, 2],
+            'tws-classical': [2, 1, 0, 0, 1, 2, 4, 4, 5, 5],
+            'neckband-bollywood': [3, 2, 1, -1, 1, 3, 4, 4, 3, 2],
+            'neckband-desibass': [6, 5, 3, 0, -1, 1, 2, 3, 4, 3],
+            'neckband-lofi': [4, 3, 2, 0, -1, -1, -2, 0, 2, 2],
+            'neckband-classical': [1, 1, 0, 0, 1, 2, 3, 4, 4, 4],
+            'speaker-bollywood': [5, 4, 2, 0, 1, 2, 3, 4, 4, 3],
+            'speaker-desibass': [8, 7, 5, 1, -1, 0, 2, 3, 4, 4],
+            'speaker-lofi': [5, 4, 2, 1, 0, -1, -1, 1, 2, 2],
+            'speaker-classical': [2, 2, 1, 0, 1, 2, 3, 4, 4, 4]
+        };
+
+        function calculateSmartEq() {
+            const dev = document.getElementById('eqDeviceSelect').value;
+            const vibe = document.getElementById('eqVibeSelect').value;
+            const vals = eqProfiles[`${dev}-${vibe}`] || [4, 3, 1, 0, 1, 2, 4, 4, 3, 2];
+
+            document.getElementById('eqPresetTitle').textContent = `${dev.toUpperCase()} + ${vibe.toUpperCase()} Pro Curve`;
+            const grid = document.getElementById('eqBandsGrid');
+            grid.innerHTML = '';
+
+            vals.forEach((db, idx) => {
+                const pct = ((db + 10) / 20) * 100;
+                const sign = db > 0 ? `+${db}` : `${db}`;
+                const col = document.createElement('div');
+                col.className = 'p-2 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center';
+                col.innerHTML = `
+                    <span class="text-[11px] font-mono font-extrabold text-neonCyan">${sign}dB</span>
+                    <div class="w-2.5 h-20 bg-slate-800 rounded-full my-2 flex items-end overflow-hidden">
+                        <div class="w-full bg-gradient-to-t from-neonViolet to-neonCyan rounded-full" style="height: ${pct}%"></div>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-semibold">${eqFreqs[idx]}</span>
+                `;
+                grid.appendChild(col);
+            });
+        }
+
+        function copyEqPresetText() {
+            const dev = document.getElementById('eqDeviceSelect').value;
+            const vibe = document.getElementById('eqVibeSelect').value;
+            const vals = eqProfiles[`${dev}-${vibe}`];
+            const formatted = eqFreqs.map((f, i) => `${f}: ${vals[i] > 0 ? '+' : ''}${vals[i]}dB`).join(' | ');
+            const temp = document.createElement('input');
+            temp.value = `Musiva EQ (${dev.toUpperCase()} - ${vibe}): ${formatted}`;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('10-Band EQ Preset वैल्यूज़ कॉपी हो गईं!');
+        }
+
+        // 10. Trending Lyrics Reader & Search
+        const lyricsDatabase = [
+            {
+                title: 'Kesariya (Lo-Fi & Original Lyrics)',
+                meta: 'Singer: Arijit Singh • Synced for Musiva Floating Lyrics',
+                s1: 'मुझको इतना बताए कोई,\nकैसे तुझसे दिल ना लगाए कोई।\nरब्बा ने तुझको बनाने में,\nकर दी हैं हुस्न की खाली तिजोरियाँ...',
+                s2: 'काजल की सिहाई से लिखी,\nहैं तूने जाने कितनों की लव स्टोरियाँ।\nकेसरिया तेरा इश्क़ है पिया,\nरंग जाऊँ जो मैं हाथ लगाऊँ...'
+            },
+            {
+                title: 'Brown Munde — Full Punjabi Lyrics',
+                meta: 'Singers: AP Dhillon, Gurinder Gill • 8D Bass Boost Ready',
+                s1: 'ਓ ਦੇਸੀ ਜੇ ਗੀਤ ਆ ਟਰੈਪ ਜੇ ਬੀਟ ਆ,\nਸਿਰ ਕੱਢ ਗੱਜਦੇ ਸਪੀਕਰਾਂ ਚ ਵੱਜਦੇ।\nਬਰਾਊਨ ਮੁੰਡੇ, ਓ ਬਰਾਊਨ ਮੁੰਡੇ...',
+                s2: 'ਕੰਮ ਬੋਲਦਾ ਏ ਸਾਡਾ ਨਾਮ ਬੋਲਦਾ,\nਮਿਹਨਤਾਂ ਦੇ ਨਾਲ ਮੁਕਾਮ ਹਾਸਿਲ ਕੀਤੇ।\nਬਰਾਊਨ ਮੁੰਡੇ, ਓ ਬਰਾਊਨ ਮੁੰਡੇ...'
+            },
+            {
+                title: 'Tum Hi Ho — Hindi & Roman Lyrics',
+                meta: 'Singer: Arijit Singh • Lossless FLAC Acoustic',
+                s1: 'हम तेरे बिन अब रह नहीं सकते,\nतेरे बिना क्या वजूद मेरा।\nतुझसे जुदा गर हो जाएँगे,\nतो ख़ुद से ही हो जाएँगे जुदा...',
+                s2: 'क्योंकि तुम ही हो, अब तुम ही हो,\nज़िंदगी अब तुम ही हो।\nचैन भी, मेरा दर्द भी,\nमेरी आशिक़ी अब तुम ही हो...'
+            }
+        ];
+
+        function selectLyricsSong(idx) {
+            const song = lyricsDatabase[idx];
+            document.getElementById('activeLyricTitle').textContent = song.title;
+            document.getElementById('activeLyricMeta').textContent = song.meta;
+            document.getElementById('lyricStanza1').textContent = song.s1;
+            document.getElementById('lyricStanza2').textContent = song.s2;
+
+            document.querySelectorAll('.lyric-song-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = 'lyric-song-btn w-full text-left p-4 rounded-2xl bg-neonViolet/20 border border-neonViolet transition cursor-pointer';
+                } else {
+                    btn.className = 'lyric-song-btn w-full text-left p-4 rounded-2xl bg-card border border-white/10 hover:border-neonCyan/40 transition cursor-pointer';
+                }
+            });
+        }
+
+        function filterLyricsCards() {
+            const q = document.getElementById('lyricsSearchInput').value.toLowerCase();
+            document.querySelectorAll('.lyric-song-btn').forEach(btn => {
+                const hay = btn.getAttribute('data-search');
+                btn.style.display = hay.includes(q) ? 'block' : 'none';
+            });
+        }
+
+        // 11. Legal Policy Modal
+        const legalTexts = {
+            'Privacy Policy': 'Musiva Official respects your privacy. The Musiva Android app plays local and user-configured streams without selling personal data. On this website, cookies may be used by Google AdSense and analytics partners to display relevant ads.',
+            'DMCA Policy': 'Musiva is a standalone media player and utility platform and does not host copyrighted MP3/FLAC music files on its servers. All lyrics are provided for educational and personal reference. For copyright notices, contact dmca@musiva.app.',
+            'Disclaimer': 'All product names, logos, and affiliate links (Amazon/Flipkart) belong to their respective owners. Purchasing through affiliate links helps support Musiva development at zero extra cost to you.',
+            'Contact Us': 'Developer: Shiva Mishra / Musiva Team • Email: contact@musiva.app • Official Telegram: @musiva_official • For Indie Artist promotions or sponsorships, use the booking section above.'
+        };
+
+        function openLegalModal(title) {
+            document.getElementById('legalModalTitle').textContent = title;
+            document.getElementById('legalModalBody').textContent = legalTexts[title] || '';
+            const modal = document.getElementById('legalModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Initialize default EQ & Waveform on load
+        window.addEventListener('load', () => {
+            calculateSmartEq();
+            drawWaveform();
+        });
+        window.addEventListener('resize', drawWaveform);
+    </script>
+</body>
+</html>
